@@ -1,0 +1,35 @@
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+
+# 1. 準備數據 (挑選三個最關鍵的維度來觀察族群)
+features_clustering = ['Study_Load', 'Sleep_Quality', 'Stress_Level']
+X_cluster = df[features_clustering]
+
+# 2. 資料標準化 (非監督式學習必備步驟)
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X_cluster)
+
+# 3. 執行 K-Means 分群 (假設分為 3 群)
+kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
+df['Cluster'] = kmeans.fit_predict(X_scaled)
+
+# 4. 視覺化：使用散佈圖觀察分群結果
+plt.figure(figsize=(10, 6))
+# 以學習負擔為 X 軸，壓力水平為 Y 軸，顏色代表不同族群
+sns.scatterplot(data=df, x='Study_Load', y='Stress_Level', hue='Cluster',
+                palette='Set1', s=100, alpha=0.7)
+
+plt.title('Student Grouping Analysis (K-Means Clustering)')
+plt.xlabel('Study Load')
+plt.ylabel('Stress Level')
+plt.legend(title='Student Cluster')
+plt.grid(True, linestyle='--', alpha=0.5)
+plt.show()
+
+# 5. 重點：計算每個族群的「畫像 (Profile)」
+profile = df.groupby('Cluster')[features_clustering].mean()
+print("各群體特徵平均值（族群畫像）：")
+print(profile)
